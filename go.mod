@@ -1,6 +1,8 @@
 module 01cloud-api
 
-go 1.22
+go 1.27
+
+toolchain go1.27.4
 
 require (
 	cloud.google.com/go/pubsub v1.3.1
