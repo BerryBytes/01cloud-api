@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/01cloud/01cloud-api/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"></a>
-  <a href="https://golang.org/"><img src="https://img.shields.io/badge/Go-1.22-00ADD8.svg?logo=go" alt="Go Version"></a>
+  <a href="https://golang.org/"><img src="https://img.shields.io/badge/Go-1.27.4-00ADD8.svg?logo=go" alt="Go Version"></a>
   <a href="https://github.com/01cloud/01cloud-api/actions"><img src="https://img.shields.io/github/actions/workflow/status/01cloud/01cloud-api/ci.yaml?branch=main&label=CI" alt="CI Status"></a>
   <a href="https://goreportcard.com/report/github.com/01cloud/01cloud-api"><img src="https://goreportcard.com/badge/github.com/01cloud/01cloud-api" alt="Go Report Card"></a>
 </p>
@@ -49,11 +49,11 @@ This repository is intended to be usable by open-source contributors. If you are
 
 ## Prerequisites
 
-- Go 1.22 or newer
+- Go 1.27.4 (any Go 1.21+ with `GOTOOLCHAIN=auto`, the default, downloads it from the `toolchain` line in `go.mod`)
 - PostgreSQL 12 or newer
 - Redis for cache-backed features
 - RabbitMQ for queue-backed/background features
-- Docker if you prefer the containerized workflow
+- Docker if you prefer the containerized workflow (Docker with Compose v2 is required for `make e2e`)
 
 Some features also expect external services such as SMTP and gRPC notification/backup services. For local development, you can often leave optional values unset until you work on those areas.
 
@@ -123,12 +123,56 @@ swag init
 
 ## Testing
 
+The project builds and tests on Go 1.27.4. `go.mod` pins it with `toolchain go1.27.4`, so with
+`GOTOOLCHAIN=auto` (the default) an older local Go downloads the right toolchain automatically.
+CI and the Dockerfile use the same version.
+
+### Unit tests
+
 ```bash
 go test ./...
-make test-dev
-make unit-test
-make unit-test-coverage
+make test-dev            # same, with a coverage report (cover.out)
+make test                # run the Dockerfile `test` stage
 ```
+
+### End-to-end tests
+
+```bash
+make e2e
+```
+
+`make e2e` runs `e2e/run.sh`. It starts Postgres, Redis and RabbitMQ with Docker Compose, builds
+and boots the real API binary on the host, runs the Go tests tagged `e2e`, collects logs, and
+tears the stack down again. External SaaS (GitHub, GitLab, cloud providers) is never called.
+
+Prerequisites:
+
+- Docker with Compose v2 (`docker compose version`)
+- Port `8081` free on the host (the API listens there)
+- The backing services use non-default host ports. Override them if they clash:
+
+| Variable | Service | Default |
+| --- | --- | --- |
+| `E2E_PG_PORT` | PostgreSQL | `15432` |
+| `E2E_REDIS_PORT` | Redis | `16379` |
+| `E2E_AMQP_PORT` | RabbitMQ | `15672` |
+
+To debug a failure, keep the stack running and read the logs in `e2e/.artifacts/`
+(for example `e2e/.artifacts/api.log`):
+
+```bash
+E2E_KEEP=1 make e2e
+```
+
+In CI the `e2e` job runs after `build-and-test` and uploads `e2e/.artifacts/` when it fails.
+
+### Vulnerability scan
+
+```bash
+make vuln                # go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+```
+
+CI runs the same scan in the `build-and-test` job.
 
 If your change affects API behavior, request handling, or integrations, add or update tests where practical.
 
