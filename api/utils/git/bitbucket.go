@@ -27,7 +27,10 @@ type BitBucket struct {
 }
 
 func NewBitBucket(gitUser models.GitUser) (GitInterface, error) {
-	gitClient := bitbucket.NewOAuthbearerToken(gitUser.AccessToken)
+	gitClient, err := bitbucket.NewOAuthbearerToken(gitUser.AccessToken)
+	if err != nil {
+		return nil, err
+	}
 	return &BitBucket{gitUser: gitClient}, nil
 }
 
@@ -44,7 +47,11 @@ func BitBucketLogin(externalLogin models.ExternalLogin) (models.GitUser, error) 
 		log.Warnf("error occured :: %v", err)
 		return models.GitUser{}, err
 	}
-	client := bitbucket.NewOAuthbearerToken(tok.AccessToken)
+	client, err := bitbucket.NewOAuthbearerToken(tok.AccessToken)
+	if err != nil {
+		log.Warnf("error occured :: %v", err)
+		return models.GitUser{}, err
+	}
 	usr, err := client.User.Profile()
 	if err != nil {
 		log.Warnf("error occured :: %v", err)
@@ -415,7 +422,10 @@ func (g BitBucket) GitExpiredToken(gitUser models.GitUser, DB *gorm.DB) (GitInte
 		}
 		accessToken = newToken.AccessToken
 	}
-	gitClient := bitbucket.NewOAuthbearerToken(accessToken)
+	gitClient, err := bitbucket.NewOAuthbearerToken(accessToken)
+	if err != nil {
+		return nil, err
+	}
 	return &BitBucket{gitUser: gitClient}, nil
 }
 func (g BitBucket) Profile() error {

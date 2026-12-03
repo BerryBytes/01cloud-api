@@ -10,7 +10,8 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/docker/docker/pkg/archive"
+	"github.com/moby/go-archive"
+	"github.com/moby/go-archive/compression"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -66,7 +67,7 @@ func CopyDirectory(scrDir, dest string) error {
 
 func CreateTarFile(path string, tarFile string) error {
 	log.Debug("Creating tar file :: ", path)
-	tarStream, err := archive.Tar(path, archive.Gzip)
+	tarStream, err := archive.Tar(path, compression.Gzip)
 	if err != nil {
 		log.Errorf("Error when creating tar stream: %s", err)
 		return err

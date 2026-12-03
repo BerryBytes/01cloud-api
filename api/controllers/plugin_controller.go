@@ -21,7 +21,7 @@ import (
 	"01cloud-api/api/utils/formaterror"
 	"01cloud-api/api/utils/helper"
 
-	"github.com/docker/docker/pkg/archive"
+	"github.com/moby/go-archive"
 	"github.com/gorilla/mux"
 )
 
