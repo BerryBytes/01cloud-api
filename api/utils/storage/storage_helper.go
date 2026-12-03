@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"time"
 
 	"01cloud-api/api/utils/helper"
 
 	"cloud.google.com/go/storage"
-	"github.com/docker/docker/pkg/fileutils"
 	"github.com/gosimple/slug"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/api/option"
@@ -27,7 +27,7 @@ func CreateStorageClient() (*storage.Client, error) {
 
 func CreateStorageClientWithCredential(credentialFile string) (*storage.Client, error) {
 	ctx := context.Background()
-	client, err := storage.NewClient(ctx, option.WithCredentialsFile(credentialFile))
+	client, err := storage.NewClient(ctx, option.WithCredentialsFile(credentialFile)) //nolint:staticcheck // follow-up: WithAuthCredentialsFile needs the credential type; restricting it would change behavior
 	if err != nil {
 		logrus.Error("Could not create storage Client:", err)
 	}
@@ -71,7 +71,7 @@ func DownloadFile(client *storage.Client, bucket, object string) (string, error)
 	}
 	_ = helper.CreateIfNotExists(fmt.Sprintf("/data/uploads/terraform/%s/", bucket), 0775)
 	downloadPath := fmt.Sprintf("/data/uploads/terraform/%s/%s.tgz", bucket, object)
-	_, err = fileutils.CopyFile(tarPath, downloadPath)
+	_, err = copyFile(tarPath, downloadPath)
 	if err != nil {
 		return "", err
 	}
@@ -89,9 +89,9 @@ func DownloadKubeConfigFile(client *storage.Client, bucket, object, name string)
 	_ = helper.CreateIfNotExists(fmt.Sprintf("/data/config/%s/%s/", bucket, object), 0775)
 	downloadPath := fmt.Sprintf("/data/config/%s/%s/kubeconfig", bucket, object)
 	if _, err = os.Stat(path + "/s3"); err == nil {
-		_, err = fileutils.CopyFile(fmt.Sprintf("%s/s3/kubeconfig_%s", path, slug.Make(name)), downloadPath)
+		_, err = copyFile(fmt.Sprintf("%s/s3/kubeconfig_%s", path, slug.Make(name)), downloadPath)
 	} else {
-		_, err = fileutils.CopyFile(fmt.Sprintf("%s/kubeconfig_%s", path, slug.Make(name)), downloadPath)
+		_, err = copyFile(fmt.Sprintf("%s/kubeconfig_%s", path, slug.Make(name)), downloadPath)
 	}
 	if err != nil {
 		return "", err
@@ -122,4 +122,34 @@ func UploadFile(client *storage.Client, bucket, object string, filePath string) 
 	}
 	logrus.Info("File uploaded")
 	return nil
+}
+
+// copyFile copies the contents of src to dst and returns the number of bytes
+// copied. It keeps the semantics of the former docker/docker
+// pkg/fileutils.CopyFile: copying a file onto itself is a no-op, and an
+// existing dst is removed before it is recreated.
+func copyFile(src, dst string) (n int64, err error) {
+	cleanSrc := filepath.Clean(src)
+	cleanDst := filepath.Clean(dst)
+	if cleanSrc == cleanDst {
+		return 0, nil
+	}
+	sf, err := os.Open(cleanSrc)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = sf.Close() }()
+	if err := os.Remove(cleanDst); err != nil && !os.IsNotExist(err) {
+		return 0, err
+	}
+	df, err := os.Create(cleanDst)
+	if err != nil {
+		return 0, err
+	}
+	defer func() {
+		if cerr := df.Close(); cerr != nil && err == nil {
+			err = cerr
+		}
+	}()
+	return io.Copy(df, sf)
 }

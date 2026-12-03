@@ -7,7 +7,7 @@ VERSION       := 0.1
 DIRNAME       := $(shell basename $(CURDIR))
 PARENTDIRNAME := $(shell basename $(shell dirname $(CURDIR)))
 
-.PHONY: help all test format fmtcheck vet lint     qa deps clean nuke build
+.PHONY: help all test format fmtcheck vet lint     qa deps clean nuke build e2e vuln
 
 # Display general help about this command
 help:
@@ -16,6 +16,8 @@ help:
 	@echo ""
 	@echo "    make qa          : Run all the tests"
 	@echo "    make unit-test        : Run the unit tests"
+	@echo "    make e2e         : Run the end-to-end suite (Docker Compose stack)"
+	@echo "    make vuln        : Scan for known vulnerabilities (govulncheck)"
 	@echo ""
 	@echo "    make format      : Format the source code"
 	@echo "    make fmtcheck    : Check if the source code has been formatted"
@@ -47,6 +49,16 @@ test:
 	@docker build . --ssh default --target test
 
 
+# Run the end-to-end suite: compose up, build, boot, test, logs, compose down
+.PHONY: e2e
+e2e:
+	bash e2e/run.sh
+
+# Scan the module for known vulnerabilities
+.PHONY: vuln
+vuln:
+	go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
 .PHONY: prepare
 prepare:
 	export DOCKER_BUILDKIT=1
@@ -67,8 +79,8 @@ run-dev:
 	go run main.go
 
 mock-dev:
-	mockgen -package mockdb -destination  ./api/controllers/mocks/group_mock.go -source=api/models/Groups.go
-# mockgen -package mockdb -destination  ./api/controllers/mocks/mock.go -source=api/models/Activities_interface.go
+	go run go.uber.org/mock/mockgen@v0.6.0 -package mockdb -destination api/controllers/mocks/group_mock.go -source=api/models/Groups.go
+# go run go.uber.org/mock/mockgen@v0.6.0 -package mockdb -destination  ./api/controllers/mocks/mock.go -source=api/models/Activities_interface.go
 # Alias for help target
 all: help
 

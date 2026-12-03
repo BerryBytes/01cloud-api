@@ -10,6 +10,7 @@ import (
 	log "github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/testdata"
 )
 
@@ -41,10 +42,12 @@ func GRPCConnection(serverUrl string) (*grpc.ClientConn, error) {
 		//opts = append(opts, grpc.WithKeepaliveParams(kacp))
 	} else {
 		log.Info("creates with insecure")
-		opts = append(opts, grpc.WithInsecure())
+		opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	}
 	log.Info("Dialing ...")
-	conn, err := grpc.DialContext(ctx, serverUrl, opts...)
+	// grpc.NewClient changes the default resolver (dns vs passthrough); keep
+	// DialContext, which grpc supports throughout 1.x.
+	conn, err := grpc.DialContext(ctx, serverUrl, opts...) //nolint:staticcheck // see above
 	if err != nil {
 		log.Errorf("fail to dial: %v", err)
 		return nil, err

@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -286,17 +287,7 @@ func (server *Server) sendNotification(env *models.Environment, data *models.CIR
 		}
 	}
 	if config.WebhookUrl != "" && config.WebhookNotification {
-		request := gorequest.New().Proxy("")
-		_, _, err := request.
-			Post(config.WebhookUrl).
-			RedirectPolicy(func(req gorequest.Request, via []gorequest.Request) error {
-				return fmt.Errorf("incorrect token (redirection)")
-			}).
-			AppendHeader("token", config.WebhookToken).
-			Send(payload).
-			End()
-
-		if err != nil {
+		if err := sendWebhook(config.WebhookUrl, config.WebhookToken, payload); err != nil {
 			log.Error(err)
 		}
 	}
@@ -335,17 +326,7 @@ func (server *Server) testNotification(eid uint, source string) {
 
 	}
 	if source == "webhook" && config.WebhookUrl != "" && config.WebhookNotification {
-		request := gorequest.New().Proxy("")
-		_, _, err := request.
-			Post(config.WebhookUrl).
-			RedirectPolicy(func(req gorequest.Request, via []gorequest.Request) error {
-				return fmt.Errorf("incorrect token (redirection)")
-			}).
-			AppendHeader("token", config.WebhookToken).
-			Send(payload).
-			End()
-
-		if err != nil {
+		if err := sendWebhook(config.WebhookUrl, config.WebhookToken, payload); err != nil {
 			log.Error(err)
 		}
 	}
@@ -359,6 +340,20 @@ func (server *Server) testNotification(eid uint, source string) {
 		}
 	}
 
+}
+
+// sendWebhook POSTs payload as JSON to url with a single "token" header and
+// refuses to follow redirects.
+func sendWebhook(url, token string, payload any) error {
+	_, _, errs := gorequest.New().Proxy("").
+		Post(url).
+		RedirectPolicy(func(req gorequest.Request, via []gorequest.Request) error {
+			return fmt.Errorf("incorrect token (redirection)")
+		}).
+		Set("token", token).
+		Send(payload).
+		End()
+	return errors.Join(errs...)
 }
 
 func notifyCI(conn *grpc.ClientConn, info notifications.BasicInfoNotification, action, body, types string) {

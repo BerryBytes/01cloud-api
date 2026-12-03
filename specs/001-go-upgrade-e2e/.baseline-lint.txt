@@ -1,0 +1,210 @@
+api/controllers/ci_controller.go:889:18: Error return value of `file.Close` is not checked (errcheck)
+	defer file.Close()
+	                ^
+api/controllers/cluster_controller.go:226:15: Error return value of `f.Close` is not checked (errcheck)
+	defer f.Close()
+	             ^
+api/controllers/cluster_controller.go:892:18: Error return value of `file.Close` is not checked (errcheck)
+	defer file.Close()
+	                ^
+api/controllers/cluster_request_controller.go:275:22: Error return value of `res.Body.Close` is not checked (errcheck)
+	defer res.Body.Close()
+	                    ^
+api/controllers/cluster_request_controller.go:1231:18: Error return value of `file.Close` is not checked (errcheck)
+	defer file.Close()
+	                ^
+api/controllers/helmpackage_controller.go:260:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+api/controllers/helmpackage_controller.go:455:27: Error return value of `response.Body.Close` is not checked (errcheck)
+	defer response.Body.Close()
+	                         ^
+api/controllers/home_controller.go:191:15: Error return value of `f.Close` is not checked (errcheck)
+	defer f.Close()
+	             ^
+api/controllers/routes.go:614:24: Error return value of `resp.Body.Close` is not checked (errcheck)
+		defer resp.Body.Close()
+		                     ^
+api/responses/json.go:13:14: Error return value of `fmt.Fprintf` is not checked (errcheck)
+		fmt.Fprintf(w, "%s", err.Error())
+		           ^
+api/utils/git/git.go:141:27: Error return value of `response.Body.Close` is not checked (errcheck)
+	defer response.Body.Close()
+	                         ^
+api/utils/helper/file_utils.go:79:17: Error return value of `out.Close` is not checked (errcheck)
+	defer out.Close()
+	               ^
+api/utils/helper/file_utils.go:100:17: Error return value of `out.Close` is not checked (errcheck)
+	defer out.Close()
+	               ^
+api/utils/helper/file_utils.go:106:16: Error return value of `in.Close` is not checked (errcheck)
+	defer in.Close()
+	              ^
+api/utils/helper/file_utils.go:162:17: Error return value of `outFile.Close` is not checked (errcheck)
+			outFile.Close()
+			             ^
+api/utils/helper/helper.go:282:23: Error return value of `resp.Body.Close` is not checked (errcheck)
+	defer resp.Body.Close()
+	                     ^
+api/utils/helper/rabbitmq_client.go:50:13: Error return value of `conn.Close` is not checked (errcheck)
+		conn.Close()
+		          ^
+api/utils/helper/rabbitmq_client.go:198:17: Error return value of `r.client.Close` is not checked (errcheck)
+		r.client.Close()
+		              ^
+api/utils/storage/storage_helper.go:111:15: Error return value of `f.Close` is not checked (errcheck)
+	defer f.Close()
+	             ^
+api/websocket/websocket.go:34:13: Error return value of `c.ws.Close` is not checked (errcheck)
+		c.ws.Close()
+		          ^
+api/websocket/websocket.go:61:13: Error return value of `c.ws.Close` is not checked (errcheck)
+		c.ws.Close()
+		          ^
+api/auth/token.go:82:16: ST1005: error strings should not be capitalized (staticcheck)
+			return nil, fmt.Errorf("Unexpected signing method: %v", token.Header["alg"])
+			            ^
+api/auth/token.go:144:16: ST1005: error strings should not be capitalized (staticcheck)
+			return nil, fmt.Errorf("Unexpected signing method: %v", token.Header["alg"])
+			            ^
+api/controllers/application_controller.go:132:2: QF1003: could use tagged switch on application.ServiceType (staticcheck)
+	if application.ServiceType == 0 || application.ServiceType == 1 || application.ServiceType == 5 {
+	^
+api/controllers/application_controller.go:156:3: QF1003: could use tagged switch on application.ImageService (staticcheck)
+		if application.ImageService == "dockerhub" {
+		^
+api/controllers/backup_notify_controller.go:71:2: QF1003: could use tagged switch on notifyBackup.Status (staticcheck)
+	if notifyBackup.Status == "Completed" {
+	^
+api/controllers/ci_controller.go:516:10: ST1023: should omit type uint from declaration; it will be inferred from the right-hand side (staticcheck)
+	var uid uint = uint(environmentCreated.Application.OwnerId)
+	        ^
+api/controllers/ci_controller.go:517:2: QF1003: could use tagged switch on environmentCreated.ServiceType (staticcheck)
+	if environmentCreated.ServiceType == 0 || environmentCreated.ServiceType == 5 {
+	^
+api/controllers/ci_controller.go:1103:15: ST1023: should omit type map[string]interface{} from declaration; it will be inferred from the right-hand side (staticcheck)
+	var mapFiles map[string]interface{} = map[string]interface{}{}
+	             ^
+api/controllers/cicd_receiver.go:139:2: QF1003: could use tagged switch on data.Status (staticcheck)
+	if data.Status == Succeeded {
+	^
+api/controllers/cicd_receiver.go:146:3: QF1003: could use tagged switch on data.Type (staticcheck)
+		if data.Type == constants.ClusterPlan {
+		^
+api/controllers/cicd_receiver.go:204:3: QF1003: could use tagged switch on data.Type (staticcheck)
+		if data.Type == constants.ClusterPlan {
+		^
+api/controllers/cluster_controller.go:766:2: QF1003: could use tagged switch on data.Provider (staticcheck)
+	if data.Provider == constants.GCP {
+	^
+api/controllers/cluster_request_controller.go:359:2: QF1003: could use tagged switch on request.Provider (staticcheck)
+	if request.Provider == constants.GCP {
+	^
+api/controllers/cluster_request_controller.go:734:20: ST1023: should omit type string from declaration; it will be inferred from the right-hand side (staticcheck)
+	var currentStatus string = "inactive"
+	                  ^
+api/controllers/cron_job_controller.go:95:3: QF1003: could use tagged switch on environmentReceived.Application.ServiceType (staticcheck)
+		if environmentReceived.Application.ServiceType == 1 {
+		^
+api/controllers/environment_clone_controller.go:231:4: S1009: should omit nil check; len() for nil slices is defined as zero (staticcheck)
+if environmentCreated.ExternalLogging.RawMessage != nil && len(environmentCreated.ExternalLogging.RawMessage) > 0 {
+   ^
+api/controllers/environment_controller.go:758:3: QF1003: could use tagged switch on role (staticcheck)
+		if role == WRITE {
+		^
+api/controllers/environment_controller.go:1042:5: QF1003: could use tagged switch on newData["value_from"] (staticcheck)
+				if newData["value_from"] == "cname" {
+				^
+api/controllers/environment_controller.go:1309:2: QF1003: could use tagged switch on env.ServiceType (staticcheck)
+	if env.ServiceType == 2 {
+	^
+api/controllers/environment_controller.go:2153:2: QF1003: could use tagged switch on scheduleType (staticcheck)
+	if scheduleType == "stop" {
+	^
+api/controllers/environment_controller.go:2491:2: QF1003: could use tagged switch on env.ServiceType (staticcheck)
+	if env.ServiceType == 1 {
+	^
+api/controllers/external_secret_controller.go:143:2: QF1003: could use tagged switch on env.ServiceType (staticcheck)
+	if env.ServiceType == 1 {
+	^
+api/controllers/helm_environment_controller.go:422:3: QF1003: could use tagged switch on role (staticcheck)
+		if role == WRITE {
+		^
+api/controllers/helm_environment_controller.go:619:2: QF1003: could use tagged switch on scheduleType (staticcheck)
+	if scheduleType == "stop" {
+	^
+api/controllers/login_controller.go:274:2: QF1003: could use tagged switch on externalLogin.Service (staticcheck)
+	if externalLogin.Service == "github" {
+	^
+api/controllers/user_authorization_controller.go:324:2: QF1003: could use tagged switch on model (staticcheck)
+	if model == "project" {
+	^
+api/models/CiConfig.go:72:2: QF1003: could use tagged switch on data.EventType (staticcheck)
+	if data.EventType == Normal {
+	^
+api/models/Environment.go:580:5: S1009: should omit nil check; len() for nil slices is defined as zero (staticcheck)
+	if data.Setting.RawMessage != nil && len(data.Setting.RawMessage) > 0 {
+	   ^
+api/models/Manifest.go:57:2: QF1003: could use tagged switch on inputMap["type"].(string) (staticcheck)
+	if inputMap["type"].(string) == "string" {
+	^
+api/notifications/modals.go:4:2: ST1019: package "01cloud-api/api/notifications/proto" is being imported more than once (staticcheck)
+	notification "01cloud-api/api/notifications/proto"
+	^
+api/notifications/modals.go:5:2: ST1019(related information): other import of "01cloud-api/api/notifications/proto" (staticcheck)
+	pb "01cloud-api/api/notifications/proto"
+	^
+api/registry/ecr.go:51:32: QF1008: could remove embedded field "ClientInfo" from selector (staticcheck)
+	gitUser.ServiceUserName = svc.ClientInfo.SigningName
+	                              ^
+api/registry/registry.go:73:2: QF1002: could use tagged switch on git.ServiceName (staticcheck)
+	switch {
+	^
+api/registry/registry.go:84:2: QF1002: could use tagged switch on externalLogin.Service (staticcheck)
+	switch {
+	^
+api/utils/externalsecret/external_secret_helper.go:193:2: QF1003: could use tagged switch on input.ServiceType (staticcheck)
+	if input.ServiceType == 1 {
+	^
+api/utils/formaterror/formaterror.go:11:10: ST1005: error strings should not be capitalized (staticcheck)
+		return errors.New("Nickname Already Taken")
+		       ^
+api/utils/git/bitbucket.go:15:2: ST1019: package "github.com/sirupsen/logrus" is being imported more than once (staticcheck)
+	log "github.com/sirupsen/logrus"
+	^
+api/utils/git/bitbucket.go:20:2: ST1019(related information): other import of "github.com/sirupsen/logrus" (staticcheck)
+	"github.com/sirupsen/logrus"
+	^
+api/utils/git/git.go:49:2: QF1002: could use tagged switch on git.ServiceName (staticcheck)
+	switch {
+	^
+api/utils/git/git.go:82:2: QF1002: could use tagged switch on externalLogin.Service (staticcheck)
+	switch {
+	^
+api/utils/git/git.go:95:2: QF1002: could use tagged switch on environmentReceived.Application.GitService (staticcheck)
+	switch {
+	^
+api/utils/git/git.go:108:2: QF1002: could use tagged switch on git.ServiceName (staticcheck)
+	switch {
+	^
+api/utils/git/git.go:118:3: SA4023(related information): the lhs of the comparison is the 2nd return value of this function call (staticcheck)
+		client, err := github.GitExpiredToken(git, db)
+		^
+api/utils/git/git.go:119:6: SA4023: this comparison is always true (staticcheck)
+		if err != nil {
+		   ^
+api/utils/git/git.go:125:3: SA4023(related information): the lhs of the comparison is the 2nd return value of this function call (staticcheck)
+		client, err := gitLab.GitExpiredToken(git, db)
+		^
+api/utils/git/git.go:126:6: SA4023: this comparison is always true (staticcheck)
+		if err != nil {
+		   ^
+api/utils/logging/logging_helper.go:181:5: S1009: should omit nil check; len() for nil slices is defined as zero (staticcheck)
+	if data.RawMessage == nil || len(data.RawMessage) == 0 {
+	   ^
+docs/docs.go:16463:22: QF1004: could use strings.ReplaceAll instead (staticcheck)
+	sInfo.Description = strings.Replace(sInfo.Description, "\n", "\\n", -1)
+	                    ^
+69 issues:
+* errcheck: 21
+* staticcheck: 48

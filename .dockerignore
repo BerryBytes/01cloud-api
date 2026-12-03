@@ -13,3 +13,11 @@ CODE_OF_CONDUCT.md
 uploads/
 data/
 vendor/
+.claude
+.codex
+.specify
+specs/
+e2e/.artifacts/
+coverage/
+cover.out
+target/
