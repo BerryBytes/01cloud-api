@@ -2551,7 +2551,7 @@ func (server *Server) PreparePublishEnvironment(id uint) (*models.Environment, e
 // @Produce  json
 // @Security ApiKeyAuth
 // @Param id path int true "Environment id"
-// @Param body body models.WhiteListedIP true "Update Environment ip whitelisting"
+// @Param body body models.WhitelistedIP true "Update Environment ip whitelisting"
 // @Success 200 {object} doc.Environment
 // @Router /environment/{id}/ip-whitelist [put]
 func (server *Server) UpdateEnvironmentWhiteListedIP(w http.ResponseWriter, r *http.Request) {

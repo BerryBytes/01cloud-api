@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"cloud.google.com/go/pubsub"
+	"cloud.google.com/go/pubsub" //nolint:staticcheck // deferred: spec 004 (pubsub/v2)
 	log "github.com/sirupsen/logrus"
 )
 

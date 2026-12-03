@@ -8,18 +8,15 @@ require (
 	cloud.google.com/go/pubsub v1.52.0
 	cloud.google.com/go/storage v1.71.1
 	github.com/DATA-DOG/go-sqlmock v1.5.2
-	github.com/alecthomas/template v0.0.0-20190718012654-fb15b899a751
 	github.com/ashwanthkumar/slack-go-webhook v0.0.0-20200209025033-430dd4e66960
 	github.com/aws/aws-sdk-go v1.55.8
 	github.com/berrybytes/01cloud-store v1.0.0
 	github.com/berrybytes/dockerhub-go v1.0.3
 	github.com/cloudflare/cloudflare-go v0.119.0
-	github.com/dgrijalva/jwt-go v3.2.0+incompatible
 	github.com/gabriel-vasile/mimetype v1.4.16
 	github.com/ghodss/yaml v1.0.0
 	github.com/go-redis/redis/v8 v8.11.5
-	github.com/golang/mock v1.6.0
-	github.com/golang/protobuf v1.5.4
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/go-github v17.0.0+incompatible
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/mux v1.8.1
@@ -41,14 +38,14 @@ require (
 	github.com/swaggo/http-swagger v1.3.4
 	github.com/swaggo/swag v1.16.6
 	github.com/tidwall/gjson v1.20.7
-	github.com/xanzy/go-gitlab v0.115.0
 	github.com/zclconf/go-cty v1.20.0
+	gitlab.com/gitlab-org/api/client-go v1.46.0
+	go.uber.org/mock v0.6.0
 	golang.org/x/crypto v0.59.0
 	golang.org/x/oauth2 v0.38.0
 	google.golang.org/api v0.317.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
-	gopkg.in/stretchr/testify.v1 v1.2.2
 	helm.sh/helm/v3 v3.22.1
 	k8s.io/api v0.37.3
 	k8s.io/apimachinery v0.37.3

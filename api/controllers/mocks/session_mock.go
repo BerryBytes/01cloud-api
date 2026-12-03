@@ -8,8 +8,8 @@ import (
 	models "01cloud-api/api/models"
 	reflect "reflect"
 
-	gomock "github.com/golang/mock/gomock"
 	gorm "github.com/jinzhu/gorm"
+	gomock "go.uber.org/mock/gomock"
 )
 
 // MockSessionInterface is a mock of SessionInterface interface.

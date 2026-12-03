@@ -27,7 +27,7 @@ func CreateStorageClient() (*storage.Client, error) {
 
 func CreateStorageClientWithCredential(credentialFile string) (*storage.Client, error) {
 	ctx := context.Background()
-	client, err := storage.NewClient(ctx, option.WithCredentialsFile(credentialFile))
+	client, err := storage.NewClient(ctx, option.WithCredentialsFile(credentialFile)) //nolint:staticcheck // follow-up: WithAuthCredentialsFile needs the credential type; restricting it would change behavior
 	if err != nil {
 		logrus.Error("Could not create storage Client:", err)
 	}
