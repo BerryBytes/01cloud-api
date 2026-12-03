@@ -112,3 +112,57 @@ func TestTokenWithoutExpIsAccepted(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, [2]uint{3, 4}, [2]uint{uid, oid})
 }
+
+// Clients may string-match the 401 text, so the dgrijalva/jwt-go v3 wording
+// must be preserved.
+func TestTokenErrorsKeepV3Text(t *testing.T) {
+	t.Setenv("API_SECRET", testSecret)
+	future := time.Now().Add(time.Hour).Unix()
+	rsaKey, err := rsa.GenerateKey(rand.Reader, 2048)
+	require.NoError(t, err)
+
+	cases := []struct {
+		name, token, want string
+	}{
+		{"expired", sign(t, jwt.SigningMethodHS256, []byte(testSecret),
+			jwt.MapClaims{"user_id": 1, "organization_id": 0, "session_id": 1, "exp": time.Now().Add(-time.Minute).Unix()}),
+			"Token is expired"},
+		{"not valid yet", sign(t, jwt.SigningMethodHS256, []byte(testSecret),
+			jwt.MapClaims{"user_id": 1, "organization_id": 0, "session_id": 1, "nbf": future}),
+			"Token is not valid yet"},
+		{"bad signature", sign(t, jwt.SigningMethodHS256, []byte("other-secret"),
+			jwt.MapClaims{"user_id": 1, "organization_id": 0, "session_id": 1, "exp": future}),
+			"signature is invalid"},
+		{"bad signature and expired", sign(t, jwt.SigningMethodHS256, []byte("other-secret"),
+			jwt.MapClaims{"user_id": 1, "exp": time.Now().Add(-time.Minute).Unix()}),
+			"signature is invalid"},
+		{"malformed segments", "garbage", "token contains an invalid number of segments"},
+		{"malformed empty", "", "token contains an invalid number of segments"},
+		{"wrong method", sign(t, jwt.SigningMethodRS256, rsaKey,
+			jwt.MapClaims{"user_id": 1, "exp": future}),
+			"Unexpected signing method: RS256"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			r := httptest.NewRequest("GET", "/", nil)
+			r.Header.Set("Authorization", "Bearer "+c.token)
+			err := TokenValid(r)
+			require.Error(t, err)
+			assert.Equal(t, c.want, err.Error())
+
+			_, _, err = ExtractIdFromToken(c.token)
+			require.Error(t, err)
+			want := c.want
+			if c.name == "wrong method" {
+				// this keyfunc has always used lowercase "unexpected"
+				want = "unexpected signing method: RS256"
+			}
+			assert.Equal(t, want, err.Error())
+		})
+	}
+
+	// Other malformed tokens surface the underlying decode error, as in v3.
+	_, _, err = ExtractIdFromToken("not.a.jwt")
+	require.Error(t, err)
+	assert.NotContains(t, err.Error(), "token is malformed")
+}

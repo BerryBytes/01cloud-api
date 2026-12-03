@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -84,6 +85,7 @@ func TokenValid(r *http.Request) error {
 		return []byte(os.Getenv("API_SECRET")), nil
 	})
 	if err != nil {
+		err = v3ErrorText(err)
 		return err
 	}
 	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
@@ -113,6 +115,7 @@ func ExtractIdFromToken(tokenString string) (uint, uint, error) {
 		return []byte(os.Getenv("API_SECRET")), nil
 	})
 	if err != nil {
+		err = v3ErrorText(err)
 		return 0, 0, err
 	}
 
@@ -146,6 +149,7 @@ func ExtractSessionIdFromToken(tokenString string) (uint, error) {
 		return []byte(os.Getenv("API_SECRET")), nil
 	})
 	if err != nil {
+		err = v3ErrorText(err)
 		return 0, err
 	}
 	claims, ok := token.Claims.(jwt.MapClaims)
@@ -196,4 +200,41 @@ func GeneratePassword() string {
 		panic(err)
 	}
 	return base64.StdEncoding.EncodeToString(b)
+}
+
+// v3ErrorText maps golang-jwt/jwt/v5 parse errors back to the messages that
+// dgrijalva/jwt-go v3 produced, because clients may match on the 401 text
+// (e.g. "Token is expired"). Unknown errors are returned unchanged. The
+// precedence mirrors v3: signature, then not-before, then expiry.
+func v3ErrorText(err error) error {
+	switch {
+	case errors.Is(err, jwt.ErrTokenSignatureInvalid):
+		return errors.New("signature is invalid")
+	case errors.Is(err, jwt.ErrTokenNotValidYet):
+		return errors.New("Token is not valid yet") //nolint:staticcheck // ST1005: exact v3 wording clients may match
+	case errors.Is(err, jwt.ErrTokenExpired):
+		return errors.New("Token is expired") //nolint:staticcheck // ST1005: exact v3 wording clients may match
+	case errors.Is(err, jwt.ErrTokenMalformed):
+		// v3 reported the underlying decode error, or the segment count.
+		if cause := jwtCause(err); cause != nil {
+			return cause
+		}
+		return errors.New("token contains an invalid number of segments")
+	case errors.Is(err, jwt.ErrTokenUnverifiable):
+		// v3 reported the keyfunc error (e.g. "Unexpected signing method: RS256").
+		if cause := jwtCause(err); cause != nil {
+			return cause
+		}
+	}
+	return err
+}
+
+// jwtCause returns the underlying error that v5 wraps after its sentinel, if any.
+func jwtCause(err error) error {
+	if u, ok := err.(interface{ Unwrap() []error }); ok {
+		if errs := u.Unwrap(); len(errs) > 1 {
+			return errs[len(errs)-1]
+		}
+	}
+	return nil
 }
