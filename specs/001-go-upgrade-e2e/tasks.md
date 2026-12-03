@@ -150,3 +150,11 @@ Lead: T037–T040 after all three report back
 
 MVP = Phase 1–3 (US1): the security exposure is removed with a minimal mechanical diff. Then
 US2 (hygiene), US3 (confidence), and US4 (automation), with a commit at each checkpoint.
+
+## Phase 8: Convergence
+
+- [X] T046 CRITICAL: Add unit tests for the adapted GitLab client in `api/utils/git/gitlab_test.go` against an `httptest.Server`. Cover: `newGitlabOAuthClient` sends `Authorization: Bearer <token>`; hook create/delete parses int64 hook IDs; a non-numeric hook/repo ID returns an error. Per Constitution IV (partial)
+- [X] T047 CRITICAL: Add a unit test for `GRPCConnection` in `api/utils/grpc/grpc_connection_test.go`. Dial an in-process gRPC server on a localhost listener with insecure transport credentials and check that a health RPC succeeds. Per Constitution IV (partial)
+- [X] T048 Change the `Makefile` `mock-dev` target to `go run go.uber.org/mock/mockgen@v0.6.0` so regenerated mocks never reintroduce `github.com/golang/mock`. Per FR-003 (partial)
+- [X] T049 Pin the e2e images in `e2e/docker-compose.yml` to the exact versions verified in research R8 (postgres 17.12, redis 8.12.0, rabbitmq 4.4.1 management-alpine variants), confirm each pulls, and re-run `make e2e`. Per Constitution V (partial)
+- [X] T050 Review and remove the dead mock `api/controllers/mocks/session_mock.go` (its source `SessionInterface` no longer exists and it has no references). Run the build/vet/test gate. Per plan R4 (unrequested)

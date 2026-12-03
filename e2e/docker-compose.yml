@@ -5,7 +5,7 @@ name: cloud01e2e
 
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: e2e
       POSTGRES_PASSWORD: e2e
@@ -21,7 +21,7 @@ services:
       retries: 30
 
   redis:
-    image: redis:8-alpine
+    image: redis:8.12.0-alpine
     # The app refuses an empty REDIS_PASSWORD (api/utils/cache/redis.go), so require one.
     command: ["redis-server", "--requirepass", "e2e", "--save", "", "--appendonly", "no"]
     ports:
@@ -33,7 +33,7 @@ services:
       retries: 30
 
   rabbitmq:
-    image: rabbitmq:4-management-alpine
+    image: rabbitmq:4.4.1-management-alpine
     environment:
       RABBITMQ_DEFAULT_USER: e2e
       RABBITMQ_DEFAULT_PASS: e2e

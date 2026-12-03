@@ -79,8 +79,8 @@ run-dev:
 	go run main.go
 
 mock-dev:
-	mockgen -package mockdb -destination  ./api/controllers/mocks/group_mock.go -source=api/models/Groups.go
-# mockgen -package mockdb -destination  ./api/controllers/mocks/mock.go -source=api/models/Activities_interface.go
+	go run go.uber.org/mock/mockgen@v0.6.0 -package mockdb -destination api/controllers/mocks/group_mock.go -source=api/models/Groups.go
+# go run go.uber.org/mock/mockgen@v0.6.0 -package mockdb -destination  ./api/controllers/mocks/mock.go -source=api/models/Activities_interface.go
 # Alias for help target
 all: help
 
