@@ -121,7 +121,7 @@ green. Use Conventional Commits with a header ≤ 72 chars.
 - [X] T037 Merge the WS-B/WS-C branches into the feature branch and run the full quickstart.md §§ 1, 2, 4 on the combined tree
 - [X] T038 Update `CHANGELOG.md` with the Go/dependency upgrade, deprecated-module swaps, e2e suite and the deferral list (link research R6)
 - [X] T039 Remove the Sync Impact Report comment from `.specify/memory/constitution.md` if present. Commit the spec-kit scaffolding and `specs/001-go-upgrade-e2e/`
-- [ ] T040 Run `/speckit-converge` and resolve any appended tasks
+- [X] T040 Run `/speckit-converge` and resolve any appended tasks
 
 ---
 
