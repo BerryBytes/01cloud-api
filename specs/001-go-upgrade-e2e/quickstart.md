@@ -34,6 +34,24 @@ To reproduce a failure, run `E2E_KEEP=1 make e2e` to leave the stack up, then re
 
 Run it twice in a row. The results must be identical (C15).
 
+`make e2e` wraps `bash e2e/run.sh`, which you can also run directly. It needs `docker`
+(Compose v2), `go` and `curl`, and port 8081 must be free (the API port is hard-coded, so the
+script fails fast if 8081 is busy). Other ports: `E2E_PG_PORT` (15432), `E2E_REDIS_PORT` (16379),
+`E2E_AMQP_PORT` (15672), `E2E_RABBIT_MGMT_PORT` (25672). Artifacts in `e2e/.artifacts/`:
+`api.log`, `compose.log`, `test.log`.
+
+### Measured timings (SC-004: < 10 min cold, < 3 min warm)
+
+| Binary | Run | Condition | Wall time | API healthy after | Result |
+|---|---|---|---|---|---|
+| baseline `1d3bd24` (Go 1.22) | 1 | cold: the 3 images removed first (pulled during the run), `go clean -cache` | 38 s | 35 s | 13/13 PASS |
+| baseline `1d3bd24` (Go 1.22) | 2 | warm | 18 s | 12 s | 13/13 PASS |
+| baseline `1d3bd24` (Go 1.22) | 3 | warm | 14 s | 9 s | 13/13 PASS |
+| WS-A result | – | – | _pending (T032 second half)_ | | |
+
+Measured on a developer Linux machine with Docker 29 / Compose v2.29.1. The go module cache was
+warm in every run. A first run on a fresh machine also downloads modules, which adds time.
+
 ## 3. CI (US4)
 
 Open a PR to `main`. The `CI` workflow shows `build-and-test` and `e2e` jobs (lint runs in the

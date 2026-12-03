@@ -1,0 +1,51 @@
+# Backing services for the 01cloud-api end-to-end suite (see e2e/run.sh).
+# Project name is fixed so `docker compose -p cloud01e2e ...` always targets this stack.
+# Host ports are overridable through env; credentials are throwaway (e2e only).
+name: cloud01e2e
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: e2e
+      POSTGRES_PASSWORD: e2e
+      POSTGRES_DB: e2e
+    ports:
+      - "127.0.0.1:${E2E_PG_PORT:-15432}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U e2e -d e2e"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    # The app refuses an empty REDIS_PASSWORD (api/utils/cache/redis.go), so require one.
+    command: ["redis-server", "--requirepass", "e2e", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:${E2E_REDIS_PORT:-16379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "e2e", "--no-auth-warning", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: e2e
+      RABBITMQ_DEFAULT_PASS: e2e
+    volumes:
+      # Permits the transient (non-durable, non-exclusive) queues the API declares; see file.
+      - ./rabbitmq/90-e2e.conf:/etc/rabbitmq/conf.d/90-e2e.conf:ro
+    ports:
+      - "127.0.0.1:${E2E_AMQP_PORT:-15672}:5672"
+      - "127.0.0.1:${E2E_RABBIT_MGMT_PORT:-25672}:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 3s
+      timeout: 10s
+      retries: 40
+      start_period: 5s
