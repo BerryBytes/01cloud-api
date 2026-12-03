@@ -47,7 +47,9 @@ script fails fast if 8081 is busy). Other ports: `E2E_PG_PORT` (15432), `E2E_RED
 | baseline `1d3bd24` (Go 1.22) | 1 | cold: the 3 images removed first (pulled during the run), `go clean -cache` | 38 s | 35 s | 13/13 PASS |
 | baseline `1d3bd24` (Go 1.22) | 2 | warm | 18 s | 12 s | 13/13 PASS |
 | baseline `1d3bd24` (Go 1.22) | 3 | warm | 14 s | 9 s | 13/13 PASS |
-| WS-A result | – | – | _pending (T032 second half)_ | | |
+| upgraded `bfa28f8` (Go 1.27.4) | 1 | warm | 13 s | – | 13/13 PASS |
+| upgraded `bfa28f8` (Go 1.27.4) | 2 | warm | – | – | 13/13 PASS |
+| upgraded `bfa28f8` (Go 1.27.4) | 3 | warm | – | – | 13/13 PASS |
 
 Measured on a developer Linux machine with Docker 29 / Compose v2.29.1. The go module cache was
 warm in every run. A first run on a fresh machine also downloads modules, which adds time.

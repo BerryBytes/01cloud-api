@@ -52,10 +52,10 @@ type packages (`core/v1`, `meta/v1`, `pkg/release`).
 |---|---|---|
 | `github.com/dgrijalva/jwt-go` (archived, CVE-2020-26160) | `github.com/golang-jwt/jwt/v5` | Official fork. Code uses only `MapClaims`, `NewWithClaims`, `Parse`, `SigningMethodHMAC` (1 file: `api/auth/token.go`). v5 still validates `exp` on `MapClaims`. Keep the exact claim names and the HS256 method. |
 | `github.com/golang/mock` (archived) | `go.uber.org/mock` | Maintained fork, same API. Rewrite imports in 25 files and regenerate `api/controllers/mocks/*` with `go run go.uber.org/mock/mockgen`. |
-| `github.com/xanzy/go-gitlab` (deprecated) | `gitlab.com/gitlab-org/api/client-go` | Same package `gitlab`, so only the import path changes (1 file). |
+| `github.com/xanzy/go-gitlab` (deprecated) | `gitlab.com/gitlab-org/api/client-go` | **Correction (implementation):** not drop-in at v1.46. Hook and project IDs became `int64` (`Atoi`→`ParseInt`), `gitlab.Bool/String`→`gitlab.Ptr`, and `NewOAuthClient` was replaced with its exact body. 7 sites in `api/utils/git/gitlab.go`. They compile and vet clean but have no live-GitLab test. |
 | `github.com/golang/protobuf` (deprecated) | `google.golang.org/protobuf` | Regenerate `api/notifications/proto/*.pb.go` and `api/backup/proto/*.pb.go` from the committed `.proto` files with `protoc-gen-go` + `protoc-gen-go-grpc` via `buf` (no system `protoc` on dev machines). Service and client names stay unchanged. |
 | `gopkg.in/stretchr/testify.v1` | `github.com/stretchr/testify` | Duplicate of an existing dependency (1 test file). |
-| `github.com/alecthomas/template` | (removed) | Only used by `docs/docs.go` from old swag. Regenerate with `swag` v1.16.6, which uses `text/template`. |
+| `github.com/alecthomas/template` | (removed) | Only used by `docs/docs.go`. **Correction (implementation):** a full `swag init` is *not* metadata-only, because the annotations had drifted from swagger.yaml (it would drop `POST /user/register`, add 2 routes and change 13 schemas). So only `docs.go` was ported to the v1.16.6 format. `swagger.json`/`swagger.yaml` are byte-identical, so SC-005 holds. Syncing the docs to the annotations is follow-up work (spec 006). |
 
 ## R5 – Remaining vulnerability
 
@@ -77,7 +77,11 @@ type packages (`core/v1`, `meta/v1`, `pkg/release`).
 | `aws-sdk-go` v1.55.8 (EOL 2025-07-31) | → `aws-sdk-go-v2` | rewrite: different client/config model | spec 003 |
 | `cloud.google.com/go/pubsub` v1.52 | → `pubsub/v2` | API rename (Topic→Publisher). **v1 support ends 2026-12-31: urgent** | spec 004 |
 | `google/go-github` v17 `+incompatible` | → `go-github/v7x` | module-path change and API churn (2 files) | spec 005 |
-| `berrybytes/01cloud-store` v1.0.0 | none | already the only version. Its old firestore is overridden by R2 | none |
+| `berrybytes/01cloud-store` v1.0.0 | none | already the only version (public repo). Its old firestore is overridden by R2 | none |
+| `option.WithCredentialsFile` (google api) | typed credential option | the replacement requires declaring the credential type, so non-service-account files would be rejected (a behavior change) | spec 007 |
+
+govulncheck module-level (unreachable) findings left: GO-2022-0646 and GO-2022-0635 in aws-sdk-go v1 `s3crypto`.
+They have no v1 fix, and spec 003 removes them.
 
 ## R7 – Lint
 
@@ -88,6 +92,19 @@ type packages (`core/v1`, `meta/v1`, `pkg/release`).
   SA1019 deprecations (pubsub v1 / protobuf). R4 removes the protobuf one. Any remaining
   pubsub SA1019 gets a `//nolint:staticcheck // deferred: spec 004` with a reason.
 - Gate: issue count on changed lines ≤ baseline (`--new-from-rev=main`).
+- **Correction (implementation):** default golangci output is capped (50 per linter, 3 identical), so the
+  real uncapped counts are baseline **75**, final **74**. The upgrade surfaced **18** SA1019 findings on
+  unchanged lines, not 2. All 18 were fixed (`insecure.NewCredentials`, gitlab auth source) or annotated
+  `//nolint:staticcheck` with a reason (grpc.DialContext resolver semantics, pubsub→spec 004,
+  aws→spec 003, `option.WithCredentialsFile`→spec 007). `--new-from-rev=1d3bd24` = **0 issues**.
+- The `golangci/golangci-lint:v2.15.0` image ships go1.27.2, so the Dockerfile builds on
+  `golang:1.27.4-alpine` and copies only the lint binary from that image. Runtime image: `alpine:3.24` (newest 3.x that pulls).
+- **T045 finding:** `.github/workflows/lint.yaml` called `BerryBytes/workflows/.github/workflows/{lint,test}.yaml@main`,
+  which **do not exist** (that repo has only analysis, notifications, pre-commit and stale). So the lint workflow
+  has never been able to run. Commit `db8f194` replaces them with local jobs (golangci-lint-action, `only-new-issues: true`).
+  Revert it if the org would rather publish the reusable workflows.
+- The Docker `lint` stage runs a full (non-diff) lint and fails on the 75 pre-existing issues, as it did before this
+  feature. Fixing them is follow-up work (spec 006).
 
 ## R8 – E2E harness design
 
@@ -108,6 +125,11 @@ type packages (`core/v1`, `meta/v1`, `pkg/release`).
   with non-default host ports (15432, 16379, 15672, 18081). The app keeps `:8081` hard-coded, so
   e2e runs the binary directly on the host and `E2E_API_PORT` is used only if the listen address
   becomes configurable. Otherwise the runner checks that 8081 is free and fails clearly.
+- **Implementation outcome:** all three tags pulled (postgres 17.12, redis 8.12.0, rabbitmq 4.4.1). Cache type `redis`,
+  and Redis **must** have a password (an empty `REDIS_PASSWORD` means a nil cache). RabbitMQ 4.x denies the app's
+  non-durable, non-exclusive queues by default, so e2e sets `deprecated_features.permit.transient_nonexcl_queues = true`.
+  **Production brokers on 4.x need the same setting.** `MODE=legacy` is required for password/JWT auth. The RabbitMQ
+  healthcheck is `check_port_connectivity`. No gRPC stub is needed (an empty address fails immediately).
 - **Images** (pin exact tags; the implementer confirms each one pulls): `postgres:17-alpine`,
   `redis:8-alpine`, `rabbitmq:4-management-alpine`. If a tag does not pull, use the newest
   existing tag of the same major and record it here.
