@@ -12,10 +12,10 @@ import (
 	"01cloud-api/api/models"
 	"01cloud-api/api/utils/constants"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/credentials"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/iam"
+	"github.com/aws/aws-sdk-go/aws"             //nolint:staticcheck // deferred: spec 003 (aws-sdk-go-v2)
+	"github.com/aws/aws-sdk-go/aws/credentials" //nolint:staticcheck // deferred: spec 003 (aws-sdk-go-v2)
+	"github.com/aws/aws-sdk-go/aws/session"     //nolint:staticcheck // deferred: spec 003 (aws-sdk-go-v2)
+	"github.com/aws/aws-sdk-go/service/iam"     //nolint:staticcheck // deferred: spec 003 (aws-sdk-go-v2)
 	"github.com/cloudflare/cloudflare-go"
 	"google.golang.org/api/cloudresourcemanager/v1"
 	"google.golang.org/api/option"
@@ -88,7 +88,7 @@ func CheckGcpPermissions(request models.ClusterRequest) ([]string, []string, err
 func CheckGCPCredentials(requiredRoles []string, credentialFile string) ([]string, []string, error) {
 	ctx := context.Background()
 
-	client, err := cloudresourcemanager.NewService(ctx, option.WithCredentialsFile(credentialFile))
+	client, err := cloudresourcemanager.NewService(ctx, option.WithCredentialsFile(credentialFile)) //nolint:staticcheck // follow-up: WithAuthCredentialsFile needs the credential type; restricting it would change behavior
 	if err != nil {
 		return nil, nil, err
 	}

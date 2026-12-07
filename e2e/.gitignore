@@ -1,0 +1,4 @@
+# Run artifacts (binary, logs) produced by run.sh
+.artifacts/
+# The repo .gitignore ignores .env.*; this file holds no secrets and is required.
+!.env.e2e

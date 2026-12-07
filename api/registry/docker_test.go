@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
-	"gopkg.in/stretchr/testify.v1/require"
+	"github.com/stretchr/testify/require"
 )
 
 type MockDomainClient struct {

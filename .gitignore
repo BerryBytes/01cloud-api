@@ -40,3 +40,6 @@ uploads/
 data/
 wordpress-9.0.3.tgz
 01cloud-api
+
+# E2E run artifacts (logs written by e2e/run.sh)
+e2e/.artifacts/

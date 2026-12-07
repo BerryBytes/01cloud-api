@@ -15,7 +15,7 @@ import (
 	log "github.com/sirupsen/logrus"
 
 	"github.com/jinzhu/gorm"
-	"github.com/xanzy/go-gitlab"
+	"gitlab.com/gitlab-org/api/client-go"
 
 	"golang.org/x/oauth2"
 	gitlab_endpoint "golang.org/x/oauth2/gitlab"
@@ -25,11 +25,19 @@ type GitLab struct {
 	gitUser *gitlab.Client
 }
 
+// newGitlabOAuthClient is what the deprecated gitlab.NewOAuthClient does:
+// an OAuth bearer client backed by a static token.
+func newGitlabOAuthClient(token string, options ...gitlab.ClientOptionFunc) (*gitlab.Client, error) {
+	return gitlab.NewAuthSourceClient(gitlab.OAuthTokenSource{
+		TokenSource: oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token}),
+	}, options...)
+}
+
 func NewGitLab(gitUser models.GitUser) (GitInterface, error) {
 	var gitClient *gitlab.Client
 	var err error
 	if gitUser.IsOauth {
-		gitClient, err = gitlab.NewOAuthClient(gitUser.AccessToken)
+		gitClient, err = newGitlabOAuthClient(gitUser.AccessToken)
 		if err != nil {
 			return nil, err
 		}
@@ -54,7 +62,7 @@ func (g GitLab) GetRepos(orgId string) ([]KVResponse, error) {
 	var repos []*gitlab.Project
 	var err error
 	if orgId == "" {
-		opt := &gitlab.ListProjectsOptions{Owned: gitlab.Bool(true)}
+		opt := &gitlab.ListProjectsOptions{Owned: gitlab.Ptr(true)}
 		repos, _, err = g.gitUser.Projects.ListProjects(opt)
 		if err != nil {
 			return nil, err
@@ -213,7 +221,7 @@ func GetGitlabClient(externalLogin models.ExternalLogin) (*gitlab.Client, string
 			return nil, "", err
 		}
 		accessToken = token.AccessToken
-		client, err = gitlab.NewOAuthClient(token.AccessToken)
+		client, err = newGitlabOAuthClient(token.AccessToken)
 		if err != nil {
 			return nil, "", err
 		}
@@ -255,7 +263,7 @@ func (g GitLab) CreateWebhook(userId uint64, environment models.Environment, ciC
 	url := fmt.Sprintf("%s/webhook/%d/%d", os.Getenv("BASE_URL"), environment.ID, userId)
 
 	hook, response, err := g.gitUser.Projects.AddProjectHook(environment.GitRepository.ID, &gitlab.AddProjectHookOptions{
-		URL:           gitlab.String(url),
+		URL:           gitlab.Ptr(url),
 		PushEvents:    &pushEvents,
 		TagPushEvents: &tagEvents,
 	})
@@ -270,7 +278,7 @@ func (g GitLab) CreateWebhook(userId uint64, environment models.Environment, ciC
 }
 
 func (g GitLab) UpdateWebhook(userId uint64, environment models.Environment, ciConfig models.CiConfig, hookId string) (*Hook, *http.Response, error) {
-	hID, err := strconv.Atoi(hookId)
+	hID, err := strconv.ParseInt(hookId, 10, 64)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -283,7 +291,7 @@ func (g GitLab) UpdateWebhook(userId uint64, environment models.Environment, ciC
 	tagEvents := strings.Contains(ciConfig.Events, "release")
 	url := fmt.Sprintf("%s/webhook/%d/%d", os.Getenv("BASE_URL"), environment.ID, userId)
 	hook, res, err := g.gitUser.Projects.EditProjectHook(environment.GitRepository.ID, hID, &gitlab.EditProjectHookOptions{
-		URL:           gitlab.String(url),
+		URL:           gitlab.Ptr(url),
 		PushEvents:    &pushEvents,
 		TagPushEvents: &tagEvents,
 	},
@@ -299,7 +307,7 @@ func (g GitLab) UpdateWebhook(userId uint64, environment models.Environment, ciC
 }
 
 func (g GitLab) DeleteWebhook(environment *models.Environment, hookId string) error {
-	hID, err := strconv.Atoi(hookId)
+	hID, err := strconv.ParseInt(hookId, 10, 64)
 	if err != nil {
 		return err
 	}
@@ -361,7 +369,7 @@ func GitlabHookPayload(payload map[string]interface{}, repo models.GitRepo) (str
 		return "", "", err
 	}
 	payloadrepoId := pushEvent.ProjectID
-	repoId, err := strconv.Atoi(repo.ID)
+	repoId, err := strconv.ParseInt(repo.ID, 10, 64)
 	if err != nil {
 		return "", "", err
 	}

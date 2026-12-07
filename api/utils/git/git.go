@@ -63,7 +63,10 @@ func NewGit(git models.GitUser) (GitInterface, error) {
 		return client, nil
 		//return NewGitLab(git)
 	case git.ServiceName == "bitbucket":
-		client, _ := NewBitBucket(git)
+		client, err := NewBitBucket(git)
+		if err != nil {
+			return nil, err
+		}
 		err = client.Profile()
 		if err != nil {
 			return nil, err

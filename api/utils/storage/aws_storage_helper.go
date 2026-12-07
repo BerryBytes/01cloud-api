@@ -3,10 +3,10 @@ package storage
 import (
 	"fmt"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/credentials"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/s3"
+	"github.com/aws/aws-sdk-go/aws"             //nolint:staticcheck // deferred: spec 003 (aws-sdk-go-v2)
+	"github.com/aws/aws-sdk-go/aws/credentials" //nolint:staticcheck // deferred: spec 003 (aws-sdk-go-v2)
+	"github.com/aws/aws-sdk-go/aws/session"     //nolint:staticcheck // deferred: spec 003 (aws-sdk-go-v2)
+	"github.com/aws/aws-sdk-go/service/s3"      //nolint:staticcheck // deferred: spec 003 (aws-sdk-go-v2)
 	log "github.com/sirupsen/logrus"
 )
 

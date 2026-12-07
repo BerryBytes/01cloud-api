@@ -47,7 +47,7 @@ func GetAvailableSizeInPVC(cluster *models.Cluster, namespace string) map[string
 	v1api, ctx, cancel := CretePrometheusClient(cluster.PrometheusServerUrl)
 	defer cancel()
 	availableFs := fmt.Sprintf(`sum without(instance, node) (kubelet_volume_stats_capacity_bytes{namespace="%s"}) - sum without(instance, node) (kubelet_volume_stats_available_bytes{namespace="%s"})`, namespace, namespace)
-	availableSpace, _, err := v1api.Query(ctx, availableFs, time.Now())
+	availableSpace, _, _, err := v1api.Query(ctx, availableFs, time.Now())
 	if err != nil {
 		log.Error(err)
 	}
@@ -76,7 +76,7 @@ func GetAvailablePVInCluster(cluster *models.Cluster) float64 {
 	v1api, ctx, cancel := CretePrometheusClient(cluster.PrometheusServerUrl)
 	defer cancel()
 	availableFs := `sum (node_filesystem_size_bytes) by (capacity)-  sum ( sum (node_filesystem_size_bytes) by (capacity) - sum (node_filesystem_avail_bytes) by (capacity)  ) by (capacity)`
-	availableSpace, _, err := v1api.Query(ctx, availableFs, time.Now())
+	availableSpace, _, _, err := v1api.Query(ctx, availableFs, time.Now())
 	if err != nil {
 		log.Error(err)
 	}
@@ -103,7 +103,7 @@ func GetAvailableRamInCluster(cluster *models.Cluster) float64 {
 	v1api, ctx, cancel := CretePrometheusClient(cluster.PrometheusServerUrl)
 	defer cancel()
 	availableFs := `sum(kube_node_status_capacity_memory_bytes) by (cluster) - sum(container_memory_usage_bytes{id="/"})  by (cluster)`
-	availableSpace, _, err := v1api.Query(ctx, availableFs, time.Now())
+	availableSpace, _, _, err := v1api.Query(ctx, availableFs, time.Now())
 	if err != nil {
 		log.Error(err)
 		return 0
@@ -134,7 +134,7 @@ func GetNumberOfePvcInCluster(cluster *models.Cluster) int64 {
 	v1api, ctx, cancel := CretePrometheusClient(cluster.PrometheusServerUrl)
 	defer cancel()
 	availablePv := `sum (kube_persistentvolume_info) by (cluster)`
-	avalableNoOfPv, _, err := v1api.Query(ctx, availablePv, time.Now())
+	avalableNoOfPv, _, _, err := v1api.Query(ctx, availablePv, time.Now())
 	if err != nil {
 		log.Error(err)
 		return 0
@@ -190,7 +190,7 @@ func GetAvailableCoreInCluster(cluster *models.Cluster) float64 {
 	v1api, ctx, cancel := CretePrometheusClient(cluster.PrometheusServerUrl)
 	defer cancel()
 	availableCore := `sum (machine_cpu_cores) by (cluster) - sum (rate (container_cpu_usage_seconds_total{id="/"}[1m])) by (cluster)`
-	avCore, _, err := v1api.Query(ctx, availableCore, time.Now())
+	avCore, _, _, err := v1api.Query(ctx, availableCore, time.Now())
 	if err != nil {
 		log.Error(err)
 	}
@@ -237,22 +237,22 @@ func GetHPAGraph(insight models.Insight, environment *models.Environment) (*map[
 		Step:  step,
 	}
 	currentReplicas := fmt.Sprintf(`kube_horizontalpodautoscaler_status_current_replicas{horizontalpodautoscaler="%s",namespace="%s"}`, helper.GetReleaseName(environment), namespace)
-	crResult, _, err := v1api.QueryRange(ctx, currentReplicas, r)
+	crResult, _, _, err := v1api.QueryRange(ctx, currentReplicas, r)
 	if err != nil {
 		log.Error(err)
 	}
 	desiredReplicas := fmt.Sprintf(`kube_horizontalpodautoscaler_status_desired_replicas{horizontalpodautoscaler="%s",namespace="%s"}`, helper.GetReleaseName(environment), namespace)
-	drResult, _, err := v1api.QueryRange(ctx, desiredReplicas, r)
+	drResult, _, _, err := v1api.QueryRange(ctx, desiredReplicas, r)
 	if err != nil {
 		log.Error(err)
 	}
 	minReplicas := fmt.Sprintf(`kube_horizontalpodautoscaler_spec_min_replicas{horizontalpodautoscaler="%s",namespace="%s"}`, helper.GetReleaseName(environment), namespace)
-	mnResult, _, err := v1api.QueryRange(ctx, minReplicas, r)
+	mnResult, _, _, err := v1api.QueryRange(ctx, minReplicas, r)
 	if err != nil {
 		log.Error(err)
 	}
 	maxReplicas := fmt.Sprintf(`kube_horizontalpodautoscaler_spec_max_replicas{horizontalpodautoscaler="%s",namespace="%s"}`, helper.GetReleaseName(environment), namespace)
-	mxResult, _, err := v1api.QueryRange(ctx, maxReplicas, r)
+	mxResult, _, _, err := v1api.QueryRange(ctx, maxReplicas, r)
 	if err != nil {
 		log.Error(err)
 	}
@@ -284,13 +284,13 @@ func GetInsight(insight models.Insight, environment *models.Environment) (*map[s
 	}
 	cpuQuery := fmt.Sprintf(`sum(rate(container_cpu_usage_seconds_total{namespace="%s"}[%vm])) by (pod)`, namespace, step.Minutes())
 
-	cpuUsages, _, err := v1api.QueryRange(ctx, cpuQuery, r)
+	cpuUsages, _, _, err := v1api.QueryRange(ctx, cpuQuery, r)
 	if err != nil {
 		log.Error(err)
 	}
-	memoryUsages, _, _ := v1api.QueryRange(ctx, fmt.Sprintf(`sum(container_memory_working_set_bytes{cluster="", namespace="%s", container!="", image!=""}) by (pod)`, namespace), r)
-	receivedBandwidth, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_receive_bytes_total{namespace=~\"%s\"}[%ds])) by (pod)", namespace, step.Round(time.Second)), r)
-	transmitedBandwidth, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%ds])) by (pod)", namespace, step.Round(time.Second)), r)
+	memoryUsages, _, _, _ := v1api.QueryRange(ctx, fmt.Sprintf(`sum(container_memory_working_set_bytes{cluster="", namespace="%s", container!="", image!=""}) by (pod)`, namespace), r)
+	receivedBandwidth, _, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_receive_bytes_total{namespace=~\"%s\"}[%ds])) by (pod)", namespace, step.Round(time.Second)), r)
+	transmitedBandwidth, _, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%ds])) by (pod)", namespace, step.Round(time.Second)), r)
 	return &map[string]interface{}{
 		"total_cpu":     environment.Resource.Cores,
 		"total_memory":  environment.Resource.Memory,
@@ -321,13 +321,13 @@ func GetHelmInsight(insight models.Insight, environment *models.HelmEnvironment)
 	}
 	cpuQuery := fmt.Sprintf(`sum(rate(container_cpu_usage_seconds_total{namespace="%s"}[%vm])) by (pod)`, namespace, step.Minutes())
 
-	cpuUsages, _, err := v1api.QueryRange(ctx, cpuQuery, r)
+	cpuUsages, _, _, err := v1api.QueryRange(ctx, cpuQuery, r)
 	if err != nil {
 		log.Error(err)
 	}
-	memoryUsages, _, _ := v1api.QueryRange(ctx, fmt.Sprintf(`sum(container_memory_working_set_bytes{cluster="", namespace="%s", container!="", image!=""}) by (pod)`, namespace), r)
-	receivedBandwidth, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_receive_bytes_total{namespace=~\"%s\"}[%ds])) by (pod)", namespace, step.Round(time.Second)), r)
-	transmitedBandwidth, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%ds])) by (pod)", namespace, step.Round(time.Second)), r)
+	memoryUsages, _, _, _ := v1api.QueryRange(ctx, fmt.Sprintf(`sum(container_memory_working_set_bytes{cluster="", namespace="%s", container!="", image!=""}) by (pod)`, namespace), r)
+	receivedBandwidth, _, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_receive_bytes_total{namespace=~\"%s\"}[%ds])) by (pod)", namespace, step.Round(time.Second)), r)
+	transmitedBandwidth, _, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%ds])) by (pod)", namespace, step.Round(time.Second)), r)
 	return &map[string]interface{}{
 		"memory_usages": memoryUsages,
 		"cpu_usages":    cpuUsages,
@@ -358,21 +358,21 @@ func GetInsightOverview(insight models.Insight, environment *models.Environment)
 	}
 	cpuQuery := fmt.Sprintf(`sum(rate(container_cpu_usage_seconds_total{namespace="%s"}[%vm])) by (namespace)`, namespace, step.Minutes())
 
-	cpuUsages, _, err := v1api.QueryRange(ctx, cpuQuery, r)
+	cpuUsages, _, _, err := v1api.QueryRange(ctx, cpuQuery, r)
 	if err != nil {
 		log.Error(err)
 	}
-	memoryUsages, _, err := v1api.QueryRange(ctx, fmt.Sprintf(`sum(container_memory_working_set_bytes{cluster="", namespace="%s" , container!="", image!=""}) by (namespace)`, namespace), r)
+	memoryUsages, _, _, err := v1api.QueryRange(ctx, fmt.Sprintf(`sum(container_memory_working_set_bytes{cluster="", namespace="%s" , container!="", image!=""}) by (namespace)`, namespace), r)
 	if err != nil {
 		log.Error(err)
 	}
-	diskUsages, _, err := v1api.QueryRange(ctx, fmt.Sprintf(`(sum without(instance, node) (kubelet_volume_stats_capacity_bytes{namespace="%s"}) - sum without(instance, node) (kubelet_volume_stats_available_bytes{namespace="%s"}))`, namespace, namespace), r)
+	diskUsages, _, _, err := v1api.QueryRange(ctx, fmt.Sprintf(`(sum without(instance, node) (kubelet_volume_stats_capacity_bytes{namespace="%s"}) - sum without(instance, node) (kubelet_volume_stats_available_bytes{namespace="%s"}))`, namespace, namespace), r)
 	if err != nil {
 		log.Error(err)
 	}
 
-	receivedBandwidth, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_receive_bytes_total{namespace=~\"%s\"}[%ds])) by (namespace)", namespace, step.Round(time.Second)), r)
-	transmitedBandwidth, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%ds])) by (namespace)", namespace, step.Round(time.Second)), r)
+	receivedBandwidth, _, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_receive_bytes_total{namespace=~\"%s\"}[%ds])) by (namespace)", namespace, step.Round(time.Second)), r)
+	transmitedBandwidth, _, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%ds])) by (namespace)", namespace, step.Round(time.Second)), r)
 	var totalPv uint64 = 0
 	for _, p := range environment.Storage {
 		totalPv = totalPv + p.Capacity
@@ -411,21 +411,21 @@ func GetHelmInsightOverview(insight models.Insight, environment *models.HelmEnvi
 	}
 	cpuQuery := fmt.Sprintf(`sum(rate(container_cpu_usage_seconds_total{namespace="%s"}[%vm])) by (namespace)`, namespace, step.Minutes())
 
-	cpuUsages, _, err := v1api.QueryRange(ctx, cpuQuery, r)
+	cpuUsages, _, _, err := v1api.QueryRange(ctx, cpuQuery, r)
 	if err != nil {
 		log.Error(err)
 	}
-	memoryUsages, _, err := v1api.QueryRange(ctx, fmt.Sprintf(`sum(container_memory_working_set_bytes{cluster="", namespace="%s" , container!="", image!=""}) by (namespace)`, namespace), r)
+	memoryUsages, _, _, err := v1api.QueryRange(ctx, fmt.Sprintf(`sum(container_memory_working_set_bytes{cluster="", namespace="%s" , container!="", image!=""}) by (namespace)`, namespace), r)
 	if err != nil {
 		log.Error(err)
 	}
-	diskUsages, _, err := v1api.QueryRange(ctx, fmt.Sprintf(`(sum without(instance, node) (kubelet_volume_stats_capacity_bytes{namespace="%s"}) - sum without(instance, node) (kubelet_volume_stats_available_bytes{namespace="%s"}))`, namespace, namespace), r)
+	diskUsages, _, _, err := v1api.QueryRange(ctx, fmt.Sprintf(`(sum without(instance, node) (kubelet_volume_stats_capacity_bytes{namespace="%s"}) - sum without(instance, node) (kubelet_volume_stats_available_bytes{namespace="%s"}))`, namespace, namespace), r)
 	if err != nil {
 		log.Error(err)
 	}
 
-	receivedBandwidth, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_receive_bytes_total{namespace=~\"%s\"}[%ds])) by (namespace)", namespace, step.Round(time.Second)), r)
-	transmitedBandwidth, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%ds])) by (namespace)", namespace, step.Round(time.Second)), r)
+	receivedBandwidth, _, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_receive_bytes_total{namespace=~\"%s\"}[%ds])) by (namespace)", namespace, step.Round(time.Second)), r)
+	transmitedBandwidth, _, _, _ := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%ds])) by (namespace)", namespace, step.Round(time.Second)), r)
 
 	return &map[string]interface{}{
 		"memory_usages": memoryUsages,
@@ -453,38 +453,38 @@ func GetInsightOverviewCluster(insight models.Insight, cluster *models.Cluster) 
 		Step:  step,
 	}
 
-	cpuUsages, _, err := v1api.QueryRange(ctx, `sum (container_cpu_usage_seconds_total{id="/",kubernetes_io_hostname=~"^.*$"})`, r)
+	cpuUsages, _, _, err := v1api.QueryRange(ctx, `sum (container_cpu_usage_seconds_total{id="/",kubernetes_io_hostname=~"^.*$"})`, r)
 	if err != nil {
 		log.Error(err)
 	}
-	memoryUsages, _, err := v1api.QueryRange(ctx, `sum (container_memory_working_set_bytes{id="/",kubernetes_io_hostname=~"^.*$"})`, r)
+	memoryUsages, _, _, err := v1api.QueryRange(ctx, `sum (container_memory_working_set_bytes{id="/",kubernetes_io_hostname=~"^.*$"})`, r)
 	if err != nil {
 		log.Error(err)
 	}
-	diskUsages, _, err := v1api.QueryRange(ctx, `sum (container_fs_usage_bytes{id="/"})`, r)
-	if err != nil {
-		log.Error(err)
-	}
-
-	cpuTotal, _, err := v1api.QueryRange(ctx, `sum (machine_cpu_cores{kubernetes_io_hostname=~"^.*$"})`, r)
-	if err != nil {
-		log.Error(err)
-	}
-	memoryTotal, _, err := v1api.QueryRange(ctx, `sum (machine_memory_bytes{kubernetes_io_hostname=~"^.*$"})`, r)
-	if err != nil {
-		log.Error(err)
-	}
-	diskTotal, _, err := v1api.QueryRange(ctx, `sum (container_fs_limit_bytes{id="/"})`, r)
+	diskUsages, _, _, err := v1api.QueryRange(ctx, `sum (container_fs_usage_bytes{id="/"})`, r)
 	if err != nil {
 		log.Error(err)
 	}
 
-	nodes, _, err := v1api.QueryRange(ctx, `sum(kube_node_info{node=~".*"})`, r)
+	cpuTotal, _, _, err := v1api.QueryRange(ctx, `sum (machine_cpu_cores{kubernetes_io_hostname=~"^.*$"})`, r)
+	if err != nil {
+		log.Error(err)
+	}
+	memoryTotal, _, _, err := v1api.QueryRange(ctx, `sum (machine_memory_bytes{kubernetes_io_hostname=~"^.*$"})`, r)
+	if err != nil {
+		log.Error(err)
+	}
+	diskTotal, _, _, err := v1api.QueryRange(ctx, `sum (container_fs_limit_bytes{id="/"})`, r)
 	if err != nil {
 		log.Error(err)
 	}
 
-	pods, _, err := v1api.QueryRange(ctx, `sum(kube_pod_status_phase{namespace=~".*", phase="Running"})`, r)
+	nodes, _, _, err := v1api.QueryRange(ctx, `sum(kube_node_info{node=~".*"})`, r)
+	if err != nil {
+		log.Error(err)
+	}
+
+	pods, _, _, err := v1api.QueryRange(ctx, `sum(kube_pod_status_phase{namespace=~".*", phase="Running"})`, r)
 	if err != nil {
 		log.Error(err)
 	}
@@ -515,11 +515,11 @@ func GetDataTransfer(input *models.Environment) (float64, float64, error) {
 	effectiveTime := int((dateend.Sub(datestart).Hours() + 1) / 24)
 	transmitQuery := fmt.Sprintf("sum by (container_label_workload) (rate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%dd]))", helper.GetNamespace(input), effectiveTime)
 	receiveQuery := fmt.Sprintf("sum by (container_label_workload) (rate(container_network_receive_bytes_total{namespace=~\"%s\"}[%dd]))", helper.GetNamespace(input), effectiveTime)
-	trasmitrate, _, err := v1api.Query(ctx, transmitQuery, time.Now())
+	trasmitrate, _, _, err := v1api.Query(ctx, transmitQuery, time.Now())
 	if err != nil {
 		return transmitValue, receiveValue, nil
 	}
-	receiverate, _, err := v1api.Query(ctx, receiveQuery, time.Now())
+	receiverate, _, _, err := v1api.Query(ctx, receiveQuery, time.Now())
 	if err != nil {
 		return transmitValue, receiveValue, nil
 	}

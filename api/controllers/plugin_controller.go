@@ -21,8 +21,8 @@ import (
 	"01cloud-api/api/utils/formaterror"
 	"01cloud-api/api/utils/helper"
 
-	"github.com/docker/docker/pkg/archive"
 	"github.com/gorilla/mux"
+	"github.com/moby/go-archive"
 )
 
 var pluginInterface = models.NewPlugin()
