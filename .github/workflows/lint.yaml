@@ -30,7 +30,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.4' # keep in sync with go.mod toolchain and Dockerfile
+          go-version: '1.27.5' # keep in sync with go.mod toolchain and Dockerfile
           cache: true
 
       - name: golangci-lint
@@ -50,7 +50,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.4' # keep in sync with go.mod toolchain and Dockerfile
+          go-version: '1.27.5' # keep in sync with go.mod toolchain and Dockerfile
           cache: true
 
       - name: Test
