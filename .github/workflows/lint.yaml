@@ -37,9 +37,9 @@ jobs:
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.15.0
-          args: --timeout 10m0s
-          # The codebase has pre-existing findings; gate only on new ones.
-          only-new-issues: true
+          # The codebase has pre-existing findings; gate only on ones added since main.
+          # only-new-issues is not used: it reports everything on a branch's first push.
+          args: --timeout 10m0s --new-from-merge-base=origin/main
 
   test:
     name: Test
