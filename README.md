@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/01cloud/01cloud-api/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"></a>
-  <a href="https://golang.org/"><img src="https://img.shields.io/badge/Go-1.27.4-00ADD8.svg?logo=go" alt="Go Version"></a>
+  <a href="https://golang.org/"><img src="https://img.shields.io/badge/Go-1.27.5-00ADD8.svg?logo=go" alt="Go Version"></a>
   <a href="https://github.com/01cloud/01cloud-api/actions"><img src="https://img.shields.io/github/actions/workflow/status/01cloud/01cloud-api/ci.yaml?branch=main&label=CI" alt="CI Status"></a>
   <a href="https://goreportcard.com/report/github.com/01cloud/01cloud-api"><img src="https://goreportcard.com/badge/github.com/01cloud/01cloud-api" alt="Go Report Card"></a>
 </p>
@@ -49,7 +49,7 @@ This repository is intended to be usable by open-source contributors. If you are
 
 ## Prerequisites
 
-- Go 1.27.4 (any Go 1.21+ with `GOTOOLCHAIN=auto`, the default, downloads it from the `toolchain` line in `go.mod`)
+- Go 1.27.5 (any Go 1.21+ with `GOTOOLCHAIN=auto`, the default, downloads it from the `toolchain` line in `go.mod`)
 - PostgreSQL 12 or newer
 - Redis for cache-backed features
 - RabbitMQ for queue-backed/background features
@@ -123,7 +123,7 @@ swag init
 
 ## Testing
 
-The project builds and tests on Go 1.27.4. `go.mod` pins it with `toolchain go1.27.4`, so with
+The project builds and tests on Go 1.27.5. `go.mod` pins it with `toolchain go1.27.5`, so with
 `GOTOOLCHAIN=auto` (the default) an older local Go downloads the right toolchain automatically.
 CI and the Dockerfile use the same version.
 

@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 # Go toolchain: must match go.mod `toolchain` and CI `go-version` (constitution Principle V).
-# golangci/golangci-lint:v2.15.0 ships go1.27.2, so the stages build on golang:1.27.4-alpine
+# golangci/golangci-lint:v2.15.0 ships go1.27.2, so the stages build on golang:1.27.5-alpine
 # and the lint stage copies the golangci-lint v2.15.0 binary (statically linked) in.
 FROM golangci/golangci-lint:v2.15.0 AS golangci
 
-FROM golang:1.27.4-alpine AS base
+FROM golang:1.27.5-alpine AS base
 ENV GOTOOLCHAIN=local
 
 WORKDIR /app
