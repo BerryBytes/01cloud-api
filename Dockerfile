@@ -26,7 +26,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o main .
 
 FROM alpine:3.24
 RUN adduser -D nonroot
-RUN apk add --no-cache wget
+RUN apk add --no-cache wget pigz
 WORKDIR /app
 RUN chown nonroot:nonroot /app
 USER nonroot
